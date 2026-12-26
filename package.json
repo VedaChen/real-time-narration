@@ -11,7 +11,7 @@
   "bin": {
     "narrate-every-step": "./cli.js"
   },
-  "files": ["opencode.js", "cli.js"],
+  "files": ["opencode.js", "cli.js", "pi.js", "kilo.js", "agents", "README.md"],
   "dependencies": {
     "@opencode/plugin": "latest"
   },
