@@ -4,6 +4,18 @@
 
 规则由程序强制注入系统提示，不依赖模型自觉。每条命令都是各工具自己的插件命令，或 npm 的 `npx`（Windows / macOS / Linux 通用，不依赖 curl、bash）。
 
+## 复制给 Agent 安装（推荐）
+
+不想手动敲命令，就把下面这段直接发给你的 coding agent：
+
+```text
+请读取这份安装说明并按它帮我安装「实时解说」插件：
+https://raw.githubusercontent.com/VedaChen/real-time-narration/main/README.md
+
+先确认我现在用的是哪个 agent 工具，再执行「安装命令」表格里对应的那一条，
+安装完成后告诉我是否装上、是否需要我手动做一步（例如 Codex 的 /hooks 信任）。
+```
+
 ## 安装命令（每个 agent 一条）
 
 | Agent | 安装命令 | 注入方式 |
