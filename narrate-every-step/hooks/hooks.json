@@ -1,0 +1,52 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/zcode.js\" rules SessionStart",
+            "timeoutMs": 5000,
+            "onError": "allow"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/zcode.js\" remind UserPromptSubmit",
+            "timeoutMs": 5000,
+            "onError": "allow"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/zcode.js\" count PostToolUse",
+            "timeoutMs": 5000,
+            "onError": "allow"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/zcode.js\" count PostToolUseFailure",
+            "timeoutMs": 5000,
+            "onError": "allow"
+          }
+        ]
+      }
+    ]
+  }
+}

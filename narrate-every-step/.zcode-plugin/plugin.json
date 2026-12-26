@@ -1,0 +1,13 @@
+{
+  "name": "narrate-every-step",
+  "version": "0.1.1",
+  "description": "Makes any model narrate each step in real time: one short line before every tool call, reinforced by hooks regardless of model.",
+  "description_i18n": {
+    "en": "Makes any model narrate each step in real time: one short line before every tool call, reinforced by hooks regardless of model.",
+    "zh-CN": "让任何模型接入后都实时边干边解释：每次调用工具前先输出一行简短说明，由 hook 强制注入，不依赖模型自觉。"
+  },
+  "author": {
+    "name": "momo"
+  },
+  "hooks": "./hooks/hooks.json"
+}
