@@ -1,0 +1,16 @@
+{
+  "name": "narrate-every-step",
+  "description": "Real-time step narration for AI coding agents",
+  "owner": {
+    "name": "VedaChen"
+  },
+  "plugins": [
+    {
+      "name": "narrate-every-step",
+      "description": "让任何模型都实时边干边解释：每次调用工具前先输出一行简短说明",
+      "description_en": "Makes any model narrate each tool step in real time: one short line before every tool call.",
+      "version": "0.1.2",
+      "source": "./narrate-every-step"
+    }
+  ]
+}

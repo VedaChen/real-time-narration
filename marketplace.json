@@ -4,7 +4,7 @@
     {
       "name": "narrate-every-step",
       "source": "./narrate-every-step",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Makes any model narrate each step in real time: one short line before every tool call, reinforced by hooks regardless of model.",
       "displayName": "Narrate Every Step",
       "displayName_i18n": {

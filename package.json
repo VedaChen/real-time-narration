@@ -8,7 +8,10 @@
   "exports": {
     ".": "./opencode.js"
   },
-  "files": ["opencode.js"],
+  "bin": {
+    "narrate-every-step": "./cli.js"
+  },
+  "files": ["opencode.js", "cli.js"],
   "dependencies": {
     "@opencode/plugin": "latest"
   },

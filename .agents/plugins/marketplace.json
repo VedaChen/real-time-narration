@@ -1,0 +1,20 @@
+{
+  "name": "narrate-every-step",
+  "interface": {
+    "displayName": "Real-time narration"
+  },
+  "plugins": [
+    {
+      "name": "narrate-every-step",
+      "source": {
+        "source": "local",
+        "path": "./narrate-every-step"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
