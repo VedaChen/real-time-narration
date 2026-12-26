@@ -21,6 +21,8 @@ export default Plugin.define({
   async setup(ctx) {
     // 每次模型请求（含工具调用后的续跑）前触发，规则只进系统提示，不写入对话历史。
     await ctx.session.hook("context", (event) => {
+      // 防重复：插件同时装了本地文件和包两种方式时只注入一次
+      if (event.system.some((p) => typeof p?.text === "string" && p.text.includes("【实时解说模式"))) return
       event.system.push({ type: "text", text: RULE })
     })
   },

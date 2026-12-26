@@ -5,9 +5,9 @@
 //   count  : 每连续 6 次工具调用提醒一次（PostToolUse / PostToolUseFailure）
 // 输出 ZCode 的 hookSpecificOutput JSON（additionalContext 注入对话）。
 // 任何失败都静默退出 0，不阻塞会话。
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const SHORT =
   "【实时解说模式】每次调用工具之前，必须先输出一行以「● 」开头的简短中文说明（动词开头，写清动作和对象，不超过30字），再发起工具调用；上一步失败则以「✗ 上一步失败：原因」开头。纯问答不加。";
