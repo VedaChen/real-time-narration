@@ -92,6 +92,20 @@ function runInstaller(tool, extraFlags) {
   return r.status ?? 1;
 }
 
+// 直接改 JSON 配置文件的兜底（工具的卸载命令失败时也能清掉）
+function editJsonFile(file, fn) {
+  if (!existsSync(file)) return false;
+  try {
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    const changed = fn(data);
+    if (changed) writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+    return changed;
+  } catch (e) {
+    console.error(`处理 ${file} 失败: ${e.message}`);
+    return false;
+  }
+}
+
 // 单文件安装/移除（opencode / pi 风格）
 function singleFile(srcRel, targetRel, label) {
   const target = join(homedir(), targetRel);
@@ -183,10 +197,28 @@ function uninstallAgent(tool) {
   switch (tool) {
     case "opencode":
       runTool("opencode", ["plugin", "remove", "github:VedaChen/real-time-narration"]);
+      if (
+        editJsonFile(join(homedir(), ".config/opencode/opencode.json"), (cfg) => {
+          if (!Array.isArray(cfg.plugins)) return false;
+          const before = cfg.plugins.length;
+          cfg.plugins = cfg.plugins.filter((p) => !String(p).includes("real-time-narration"));
+          return cfg.plugins.length !== before;
+        })
+      )
+        console.log("已从 opencode.json 移除插件配置");
       rmSync(join(homedir(), ".config/opencode/plugins/opencode.js"), { force: true });
       break;
     case "pi":
       runTool("pi", ["remove", "git:github.com/VedaChen/real-time-narration"]);
+      if (
+        editJsonFile(join(homedir(), ".pi/agent/settings.json"), (s) => {
+          if (!Array.isArray(s.packages)) return false;
+          const before = s.packages.length;
+          s.packages = s.packages.filter((p) => !String(p).includes("real-time-narration"));
+          return s.packages.length !== before;
+        })
+      )
+        console.log("已从 pi settings.json 移除包配置");
       rmSync(join(homedir(), ".pi/agent/extensions/pi.js"), { force: true });
       break;
     case "claude":
