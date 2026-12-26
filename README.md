@@ -51,15 +51,27 @@ https://raw.githubusercontent.com/VedaChen/real-time-narration/main/README.md
 
 ## 卸载
 
+一条命令卸载全部（含 ZCode、各工具插件、hook、规则文件、缓存）：
+
+```bash
+npx -y github:VedaChen/real-time-narration uninstall
+```
+
+只卸某一个：
+
+```bash
+npx -y github:VedaChen/real-time-narration uninstall codex
+```
+
+也可以直接执行单个工具自己的卸载命令：
+
 - OpenCode：`opencode plugin remove github:VedaChen/real-time-narration`
 - pi：`pi remove git:github.com/VedaChen/real-time-narration`
 - Claude Code：`claude plugin uninstall narrate-every-step@narrate-every-step && claude plugin marketplace remove narrate-every-step`
 - CodeBuddy：`codebuddy plugin uninstall narrate-every-step@narrate-every-step && codebuddy plugin marketplace remove narrate-every-step`
 - Codex：`codex plugin remove narrate-every-step@narrate-every-step && codex plugin marketplace remove narrate-every-step`
-- ZCode：在插件管理里卸载 / 禁用「实时解说」
-- 其余：在对应 `npx -y github:VedaChen/real-time-narration <agent> --remove` 命令后加 `--remove`（例如 `npx -y github:VedaChen/real-time-narration kimi --remove`）
-
-全部卸载后删掉 `~/.narrate-every-step/` 即可。
+- ZCode：在插件管理里卸载 / 禁用「实时解说」，或 `npx -y github:VedaChen/real-time-narration uninstall zcode`
+- 用 npx 安装的其余工具：`npx -y github:VedaChen/real-time-narration <agent> --remove`
 
 ## 效果
 

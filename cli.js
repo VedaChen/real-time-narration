@@ -1,12 +1,22 @@
 #!/usr/bin/env node
-// narrate-every-step · 跨平台安装 CLI（Windows / macOS / Linux，不依赖 sh / curl）
+// narrate-every-step · 跨平台安装/卸载 CLI（Windows / macOS / Linux，不依赖 sh / curl）
 // 用法：
-//   npx -y github:VedaChen/real-time-narration <agent>
-//   npx -y github:VedaChen/real-time-narration <agent> --remove
-// agent: kilo claude codebuddy minimax-code antigravity kimi deepseek-harness crush jcode opencode pi zcode workbuddy
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+//   npx -y github:VedaChen/real-time-narration <agent>            安装
+//   npx -y github:VedaChen/real-time-narration <agent> --remove   卸载单个
+//   npx -y github:VedaChen/real-time-narration uninstall          卸载全部
+//   npx -y github:VedaChen/real-time-narration uninstall codex    卸载指定
+// agent: opencode pi zcode claude codebuddy codex kilo minimax-code antigravity kimi deepseek-harness crush jcode workbuddy
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { spawnSync } from "node:child_process";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,10 +26,43 @@ const agent = args[0];
 const flags = args.slice(1);
 const remove = flags.includes("--remove");
 
+const AGENTS = [
+  "opencode",
+  "pi",
+  "zcode",
+  "claude",
+  "codebuddy",
+  "codex",
+  "kilo",
+  "minimax-code",
+  "antigravity",
+  "kimi",
+  "deepseek-harness",
+  "crush",
+  "jcode",
+  "workbuddy",
+];
+const DIRECT_INSTALL_AGENTS = [
+  "kilo",
+  "claude",
+  "codebuddy",
+  "minimax-code",
+  "antigravity",
+  "kimi",
+  "deepseek-harness",
+  "crush",
+  "jcode",
+  "workbuddy",
+];
+
 const usage = () => {
   console.log(
-    "用法: npx -y github:VedaChen/real-time-narration <agent> [--remove]\n" +
-      "agent: kilo claude codebuddy minimax-code antigravity kimi deepseek-harness crush jcode opencode pi zcode workbuddy",
+    "用法:\n" +
+      "  npx -y github:VedaChen/real-time-narration <agent>            安装\n" +
+      "  npx -y github:VedaChen/real-time-narration <agent> --remove   卸载单个\n" +
+      "  npx -y github:VedaChen/real-time-narration uninstall          卸载全部\n" +
+      "  npx -y github:VedaChen/real-time-narration uninstall <agent>  卸载指定\n" +
+      `agent: ${AGENTS.join(" ")}`,
   );
 };
 
@@ -37,6 +80,18 @@ function copyTree() {
   }
 }
 
+function runTool(cmd, argv) {
+  const r = spawnSync(cmd, argv, { stdio: "inherit", shell: process.platform === "win32" });
+  return r.status ?? 1;
+}
+
+function runInstaller(tool, extraFlags) {
+  copyTree();
+  const installer = join(DIR, "agents", "install.js");
+  const r = spawnSync(process.execPath, [installer, tool, ...extraFlags], { stdio: "inherit" });
+  return r.status ?? 1;
+}
+
 // 单文件安装/移除（opencode / pi 风格）
 function singleFile(srcRel, targetRel, label) {
   const target = join(homedir(), targetRel);
@@ -50,6 +105,128 @@ function singleFile(srcRel, targetRel, label) {
   console.log(`已安装 ${label} → ${target}`);
 }
 
+// 清理 ZCode 的插件安装状态（enabledPlugins / installed_plugins.json / cache / data）
+function uninstallZcode() {
+  const cli = join(homedir(), ".zcode", "cli");
+  let changed = 0;
+
+  const cfgFile = join(cli, "config.json");
+  if (existsSync(cfgFile)) {
+    try {
+      const cfg = JSON.parse(readFileSync(cfgFile, "utf8"));
+      const ep = cfg.plugins && cfg.plugins.enabledPlugins;
+      if (ep) {
+        for (const k of Object.keys(ep)) {
+          if (k.startsWith("narrate-every-step@")) {
+            delete ep[k];
+            changed++;
+          }
+        }
+        writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + "\n");
+      }
+    } catch (e) {
+      console.error(`读取 ZCode 配置失败: ${e.message}`);
+    }
+  }
+
+  const instFile = join(cli, "plugins", "installed_plugins.json");
+  if (existsSync(instFile)) {
+    try {
+      const data = JSON.parse(readFileSync(instFile, "utf8"));
+      if (Array.isArray(data.plugins)) {
+        const before = data.plugins.length;
+        data.plugins = data.plugins.filter((p) => p.name !== "narrate-every-step");
+        if (data.plugins.length !== before) {
+          writeFileSync(instFile, JSON.stringify(data, null, 2) + "\n");
+          changed++;
+        }
+      }
+    } catch (e) {
+      console.error(`读取 ZCode 已安装插件记录失败: ${e.message}`);
+    }
+  }
+
+  const cacheRoot = join(cli, "plugins", "cache");
+  if (existsSync(cacheRoot)) {
+    for (const m of readdirSync(cacheRoot)) {
+      const d = join(cacheRoot, m, "narrate-every-step");
+      if (existsSync(d)) {
+        rmSync(d, { recursive: true, force: true });
+        changed++;
+      }
+    }
+  }
+
+  const dataRoot = join(cli, "plugins", "data");
+  if (existsSync(dataRoot)) {
+    for (const n of readdirSync(dataRoot)) {
+      if (n.startsWith("narrate-every-step@")) {
+        rmSync(join(dataRoot, n), { recursive: true, force: true });
+        changed++;
+      }
+    }
+  }
+
+  console.log(changed ? "已移除 ZCode 插件（重启 ZCode 生效）" : "ZCode：未发现已安装的 narrate-every-step 插件");
+}
+
+function cleanupCommon() {
+  rmSync(DIR, { recursive: true, force: true });
+  try {
+    for (const f of readdirSync(tmpdir())) {
+      if (f.startsWith("narrate-every-step-")) rmSync(join(tmpdir(), f), { force: true });
+    }
+  } catch {}
+}
+
+function uninstallAgent(tool) {
+  switch (tool) {
+    case "opencode":
+      runTool("opencode", ["plugin", "remove", "github:VedaChen/real-time-narration"]);
+      rmSync(join(homedir(), ".config/opencode/plugins/opencode.js"), { force: true });
+      break;
+    case "pi":
+      runTool("pi", ["remove", "git:github.com/VedaChen/real-time-narration"]);
+      rmSync(join(homedir(), ".pi/agent/extensions/pi.js"), { force: true });
+      break;
+    case "claude":
+      runTool("claude", ["plugin", "uninstall", "narrate-every-step@narrate-every-step"]);
+      runTool("claude", ["plugin", "marketplace", "remove", "narrate-every-step"]);
+      runInstaller("claude", ["--remove"]);
+      break;
+    case "codebuddy":
+      runTool("codebuddy", ["plugin", "uninstall", "narrate-every-step@narrate-every-step"]);
+      runTool("codebuddy", ["plugin", "marketplace", "remove", "narrate-every-step"]);
+      runInstaller("codebuddy", ["--remove"]);
+      break;
+    case "codex":
+      runTool("codex", ["plugin", "remove", "narrate-every-step@narrate-every-step"]);
+      runTool("codex", ["plugin", "marketplace", "remove", "narrate-every-step"]);
+      runInstaller("codex", ["--remove"]);
+      break;
+    case "zcode":
+      uninstallZcode();
+      break;
+    case "workbuddy":
+      console.log("WorkBuddy GUI 需手动：删除应用内「自定义指令」里粘贴的实时解说规则");
+      break;
+    default:
+      if (DIRECT_INSTALL_AGENTS.includes(tool)) runInstaller(tool, ["--remove"]);
+      else console.error(`未知 agent: ${tool}`);
+  }
+}
+
+if (agent === "uninstall") {
+  const targets = flags.filter((a) => !a.startsWith("--"));
+  const list = targets.length ? targets : AGENTS;
+  for (const t of list) {
+    console.log(`\n--- 卸载 ${t} ---`);
+    uninstallAgent(t);
+  }
+  if (!targets.length) cleanupCommon();
+  process.exit(0);
+}
+
 switch (agent) {
   case "opencode":
     singleFile("opencode.js", ".config/opencode/plugins/opencode.js", "OpenCode 插件（重启生效）");
@@ -60,27 +237,13 @@ switch (agent) {
   case "zcode":
     console.log("ZCode：插件市场 → 添加 → 添加插件市场 → 粘贴 https://github.com/VedaChen/real-time-narration");
     break;
-  case "kilo":
-  case "claude":
-  case "codebuddy":
-  case "minimax-code":
-  case "antigravity":
-  case "kimi":
-  case "deepseek-harness":
-  case "crush":
-  case "jcode":
-  case "workbuddy": {
-    copyTree();
-    const installer = join(DIR, "agents", "install.js");
-    const r = spawnSync(process.execPath, [installer, agent, ...flags], { stdio: "inherit" });
-    if (r.status !== 0) process.exit(r.status ?? 1);
-    if (agent === "workbuddy") {
-      console.log(`\n规则文本：${join(DIR, "agents", "rule.txt")}`);
-    }
-    break;
-  }
   default:
-    console.error(`未知 agent: ${agent}`);
-    usage();
-    process.exit(1);
+    if (DIRECT_INSTALL_AGENTS.includes(agent)) {
+      if (runInstaller(agent, flags) !== 0) process.exit(1);
+      if (agent === "workbuddy") console.log(`\n规则文本：${join(DIR, "agents", "rule.txt")}`);
+    } else {
+      console.error(`未知 agent: ${agent}`);
+      usage();
+      process.exit(1);
+    }
 }
