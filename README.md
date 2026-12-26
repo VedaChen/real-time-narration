@@ -2,7 +2,7 @@
 
 让任何模型在下面的 agent 中都**实时边干边解释**：每次调用工具前先输出一行「● 动作 + 对象」，上一步失败则以「✗ 上一步失败：原因」开头。
 
-规则由程序强制注入系统提示，不依赖模型自觉。**不用 clone**：下面的每条命令都从 GitHub 直接下载安装（Git Bash / macOS / Linux）。
+规则由程序强制注入系统提示，不依赖模型自觉。每条命令都是各工具自己的插件命令，或 npm 的 `npx`（Windows / macOS / Linux 通用，不依赖 curl、bash）。
 
 ## 安装命令（每个 agent 一条）
 
@@ -10,48 +10,44 @@
 | :---- | :---- | :---- |
 | OpenCode 2（TUI） | `opencode plugin add github:VedaChen/real-time-narration` | 插件：每次请求写入系统提示 |
 | pi coding agent | `pi install git:github.com/VedaChen/real-time-narration` | 扩展：每次任务写入系统提示 |
-| ZCode | 插件市场 → 添加 → 添加插件市场 → 粘贴 `https://github.com/VedaChen/real-time-narration` → 个人 → 实时解说 → 安装 | 插件（目录）：单个 `zcode.js`：启动 + 每条消息 + 每 6 次工具调用 |
-| Kilo Code | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s kilo` | 插件：每次请求写入系统提示 |
-| Claude Code | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s claude` | hook：启动 + 每条消息 + 每 6 次工具调用 |
-| CodeBuddy | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s codebuddy` | hook：启动 + 每条消息 + 每 6 次工具调用 |
-| MiniMax Code | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s minimax-code` | hook + 规则文件兜底 |
-| Codex | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s codex`，再在 Codex 里执行 `/hooks` 信任一次 | hook + 规则文件兜底 |
-| Antigravity（agy） | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s antigravity` | 全局规则文件 `~/.gemini/AGENTS.md` |
-| Kimi Code | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s kimi` | 全局规则文件 `~/.kimi-code/AGENTS.md` |
-| DeepSeek Harness | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s deepseek-harness` | 全局规则文件 `~/.dsh/AGENTS.md` |
-| Crush | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s crush` | 全局规则文件 `~/.config/crush/CRUSH.md` |
-| jcode | `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh \| bash -s jcode` | 全局规则文件 `~/AGENTS.md` |
-| WorkBuddy GUI | 手动：应用内「自定义指令」粘贴 `curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/agents/rule.txt` 的内容 | 无 |
+| ZCode | 插件市场 → 添加 → 添加插件市场 → 粘贴 `https://github.com/VedaChen/real-time-narration` → 个人 → 实时解说 → 安装 | 插件：hook 注入（启动 + 每条消息 + 每 6 次工具调用） |
+| Claude Code | `claude plugin marketplace add VedaChen/real-time-narration && claude plugin install narrate-every-step@narrate-every-step` | 插件：hook 注入 |
+| CodeBuddy | `codebuddy plugin marketplace add VedaChen/real-time-narration && codebuddy plugin install narrate-every-step@narrate-every-step` | 插件：hook 注入 |
+| Codex | `codex plugin marketplace add VedaChen/real-time-narration && codex plugin add narrate-every-step@narrate-every-step`，再在 Codex 里执行 `/hooks` 信任一次 | 插件：hook 注入 |
+| Kilo Code | `npx -y github:VedaChen/real-time-narration kilo` | 插件：每次请求写入系统提示 |
+| MiniMax Code | `npx -y github:VedaChen/real-time-narration minimax-code` | hook + 规则文件兜底 |
+| Antigravity（agy） | `npx -y github:VedaChen/real-time-narration antigravity` | 全局规则文件 `~/.gemini/AGENTS.md` |
+| Kimi Code | `npx -y github:VedaChen/real-time-narration kimi` | 全局规则文件 `~/.kimi-code/AGENTS.md` |
+| DeepSeek Harness | `npx -y github:VedaChen/real-time-narration deepseek-harness` | 全局规则文件 `~/.dsh/AGENTS.md` |
+| Crush | `npx -y github:VedaChen/real-time-narration crush` | 全局规则文件 `~/.config/crush/CRUSH.md` |
+| jcode | `npx -y github:VedaChen/real-time-narration jcode` | 全局规则文件 `~/AGENTS.md` |
+| WorkBuddy GUI | `npx -y github:VedaChen/real-time-narration workbuddy`，再把输出的 `rule.txt` 粘贴到应用内「自定义指令」 | 手动 |
 
-**优先 hook**：有可用注入接口的工具都走 hook（每次发消息重新重申规则，长对话不易遗忘）；没有可用 hook 接口的才写全局规则文件。
+**优先 hook**：能注入系统提示的都走 hook（每次请求/发消息重新注入，长对话不易遗忘）；没有插件或 hook 接口的才写全局规则文件。`npx` 需要的只是 Node（npm），不需要 bash。
 
 ## 说明
 
-- **原生插件命令**：根目录的 `package.json` 让本仓库同时是 opencode 插件包（导出 `opencode.js`）和 pi 包（`pi.extensions` → `pi.js`），所以用 `opencode plugin add github:VedaChen/real-time-narration` 和 `pi install git:github.com/VedaChen/real-time-narration` 直接装。其余工具没有能直接装任意 GitHub 仓库的插件命令，用 `install.sh`。
-- **远程安装**：`install.sh` 会把 hook 所需的文件放到 `~/.narrate-every-step/`（kilo 只下载一个 js 文件到插件目录）。装了仓库的人也可以本地执行 `bash install.sh claude` 或 `node agents/install.js claude`。
+- **原生插件命令**：
+  - 根目录的 `package.json` 让仓库同时是 OpenCode 插件包（导出 `opencode.js`）和 pi 包（`pi.extensions` → `pi.js`）。
+  - Claude Code / CodeBuddy / Codex 用各自的 `marketplace.json` + `plugin.json`（`.claude-plugin/`、`.codebuddy-plugin/`、`.agents/plugins/`、`.codex-plugin/`），由各自的 `plugin marketplace add` / `plugin install` 安装。
+  - ZCode 用根目录 `marketplace.json`，加插件市场即可。
+- **Codex**：插件里的 hook 需要你在 Codex 里执行 `/hooks` 手动信任一次才会运行。
+- **MiniMax Code**：本机安装的 `mcode` 版本里 `mcode plugin marketplace` 报 "not available in this build"，所以用 `npx` 装 hook + 规则文件。
+- **npx 安装**：`npx` 会把仓库文件复制到 `~/.narrate-every-step/`（hook 脚本与规则都在这里）；opencode / pi / kilo 各自走插件目录。
 - **hook 脚本**：`agents/hook.js` 三个时机——`rules` 启动注入完整规则、`remind` 每条消息重申精简版、`count` 每 6 次工具调用提醒一次（计数在系统临时目录，按会话分开）。
-- **JSON 配置式 hook**（Claude Code / CodeBuddy / MiniMax Code / Codex）：往工具的 hooks 配置文件里加条目，只动 command 含 `hook.js` 的条目，首次写入在同目录留 `.nes.bak` 备份。
-- **Codex**：hook 需用户在 Codex 里执行 `/hooks` 手动信任才会运行，所以 `~/.codex/AGENTS.md` 的规则文件保留作兜底。
-- **ZCode**：插件格式要求是目录（`narrate-every-step/`），但实现只有一个自包含的 `hooks/zcode.js`，不依赖其他文件，也不和其他工具共用脚本。
-- **插件式**（Kilo Code）：把 `kilo.js` 复制到 `~/.config/kilo/plugins/narrate-every-step.js`。
 - **规则文件**：带标记的区块追加到全局指令文件末尾，重复执行只替换区块。
 
 ## 卸载
 
-在对应命令末尾加 `--remove`：
+- OpenCode：`opencode plugin remove github:VedaChen/real-time-narration`
+- pi：`pi remove git:github.com/VedaChen/real-time-narration`
+- Claude Code：`claude plugin uninstall narrate-every-step@narrate-every-step && claude plugin marketplace remove narrate-every-step`
+- CodeBuddy：`codebuddy plugin uninstall narrate-every-step@narrate-every-step && codebuddy plugin marketplace remove narrate-every-step`
+- Codex：`codex plugin remove narrate-every-step@narrate-every-step && codex plugin marketplace remove narrate-every-step`
+- ZCode：在插件管理里卸载 / 禁用「实时解说」
+- 其余：在对应 `npx -y github:VedaChen/real-time-narration <agent> --remove` 命令后加 `--remove`（例如 `npx -y github:VedaChen/real-time-narration kimi --remove`）
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/VedaChen/real-time-narration/main/install.sh | bash -s codex --remove
-```
-
-opencode / pi 用原生命令卸载：
-
-```bash
-opencode plugin remove github:VedaChen/real-time-narration
-pi remove git:github.com/VedaChen/real-time-narration
-```
-
-kilo 用 `bash -s kilo --remove`。全部卸载后删掉 `~/.narrate-every-step/` 即可。
+全部卸载后删掉 `~/.narrate-every-step/` 即可。
 
 ## 效果
 
@@ -63,4 +59,4 @@ kilo 用 `bash -s kilo --remove`。全部卸载后删掉 `~/.narrate-every-step/
 
 ## 修改规则
 
-远程安装后，改 `~/.narrate-every-step/agents/rule.txt` 即可（Claude Code / CodeBuddy / MiniMax Code / Codex 的 hook 实时读取）；opencode / kilo / pi / zcode 的文案内嵌在各自文件里，改完重新执行对应安装命令。
+远程安装后，改 `~/.narrate-every-step/agents/rule.txt` 即可（Claude Code / CodeBuddy / MiniMax Code / Codex 的 hook 实时读取）；插件内的文案改完重新执行对应安装命令。
