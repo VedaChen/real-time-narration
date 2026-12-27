@@ -85,3 +85,7 @@ npx -y github:VedaChen/real-time-narration uninstall codex
 ## 修改规则
 
 远程安装后，改 `~/.narrate-every-step/agents/rule.txt` 即可（Claude Code / CodeBuddy / MiniMax Code / Codex 的 hook 实时读取）；插件内的文案改完重新执行对应安装命令。
+
+## 社区
+
+本项目在 [LINUX DO](https://linux.do) 社区分享，感谢佬友们的支持与反馈。
