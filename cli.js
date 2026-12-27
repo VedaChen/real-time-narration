@@ -184,6 +184,48 @@ function uninstallZcode() {
   console.log(changed ? "已移除 ZCode 插件（重启 ZCode 生效）" : "ZCode：未发现已安装的 narrate-every-step 插件");
 }
 
+// WorkBuddy：写入/清除 app-config 里的 personalization.customPrompt（= 设置里的「给 WorkBuddy 的指令」）
+const WORKBUDDY_CONFIG = join(homedir(), ".workbuddy", "app", "app-config.json");
+
+function installWorkbuddy() {
+  copyTree();
+  const rule = readFileSync(join(DIR, "agents", "rule.txt"), "utf8").trim();
+  let cfg = {};
+  if (existsSync(WORKBUDDY_CONFIG)) {
+    try {
+      cfg = JSON.parse(readFileSync(WORKBUDDY_CONFIG, "utf8"));
+    } catch {}
+  }
+  cfg.personalization = {
+    ...(cfg.personalization || {}),
+    toneStyle: (cfg.personalization && cfg.personalization.toneStyle) || "",
+    customPrompt: rule,
+  };
+  mkdirSync(dirname(WORKBUDDY_CONFIG), { recursive: true });
+  writeFileSync(WORKBUDDY_CONFIG, JSON.stringify(cfg, null, 2) + "\n");
+  console.log(`已写入 WorkBuddy「给 WorkBuddy 的指令」→ ${WORKBUDDY_CONFIG}（重启 WorkBuddy 生效）`);
+}
+
+function uninstallWorkbuddy() {
+  if (!existsSync(WORKBUDDY_CONFIG)) {
+    console.log("WorkBuddy：未找到 app-config.json");
+    return;
+  }
+  try {
+    const cfg = JSON.parse(readFileSync(WORKBUDDY_CONFIG, "utf8"));
+    if (cfg.personalization && "customPrompt" in cfg.personalization) {
+      delete cfg.personalization.customPrompt;
+      if (Object.keys(cfg.personalization).length === 0) delete cfg.personalization;
+      writeFileSync(WORKBUDDY_CONFIG, JSON.stringify(cfg, null, 2) + "\n");
+      console.log(`已清除 WorkBuddy「给 WorkBuddy 的指令」→ ${WORKBUDDY_CONFIG}（重启 WorkBuddy 生效）`);
+    } else {
+      console.log("WorkBuddy：未发现已写入的指令");
+    }
+  } catch (e) {
+    console.error(`处理 ${WORKBUDDY_CONFIG} 失败: ${e.message}`);
+  }
+}
+
 function cleanupCommon() {
   rmSync(DIR, { recursive: true, force: true });
   try {
@@ -240,7 +282,7 @@ function uninstallAgent(tool) {
       uninstallZcode();
       break;
     case "workbuddy":
-      console.log("WorkBuddy GUI 需手动：删除应用内「自定义指令」里粘贴的实时解说规则");
+      uninstallWorkbuddy();
       break;
     default:
       if (DIRECT_INSTALL_AGENTS.includes(tool)) runInstaller(tool, ["--remove"]);
@@ -268,6 +310,9 @@ switch (agent) {
     break;
   case "zcode":
     console.log("ZCode：插件市场 → 添加 → 添加插件市场 → 粘贴 https://github.com/VedaChen/real-time-narration");
+    break;
+  case "workbuddy":
+    installWorkbuddy();
     break;
   default:
     if (DIRECT_INSTALL_AGENTS.includes(agent)) {

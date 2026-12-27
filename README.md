@@ -33,7 +33,7 @@ https://raw.githubusercontent.com/VedaChen/real-time-narration/main/README.md
 | DeepSeek Harness | `npx -y github:VedaChen/real-time-narration deepseek-harness` | 全局规则文件 `~/.dsh/AGENTS.md` |
 | Crush | `npx -y github:VedaChen/real-time-narration crush` | 全局规则文件 `~/.config/crush/CRUSH.md` |
 | jcode | `npx -y github:VedaChen/real-time-narration jcode` | 全局规则文件 `~/AGENTS.md` |
-| WorkBuddy GUI | `npx -y github:VedaChen/real-time-narration workbuddy`，再把输出的 `rule.txt` 粘贴到应用内「自定义指令」 | 手动 |
+| WorkBuddy GUI | `npx -y github:VedaChen/real-time-narration workbuddy`（重启 WorkBuddy 生效） | 写入 `~/.workbuddy/app/app-config.json` 的 `personalization.customPrompt`（= 设置 → 个性化 → 给 WorkBuddy 的指令） |
 
 **优先 hook**：能注入系统提示的都走 hook（每次请求/发消息重新注入，长对话不易遗忘）；没有插件或 hook 接口的才写全局规则文件。`npx` 需要的只是 Node（npm），不需要 bash。
 
@@ -47,6 +47,7 @@ https://raw.githubusercontent.com/VedaChen/real-time-narration/main/README.md
 - **MiniMax Code**：本机安装的 `mcode` 版本里 `mcode plugin marketplace` 报 "not available in this build"，所以用 `npx` 装 hook + 规则文件。
 - **npx 安装**：`npx` 会把仓库文件复制到 `~/.narrate-every-step/`（hook 脚本与规则都在这里）；opencode / pi / kilo 各自走插件目录。
 - **hook 脚本**：`agents/hook.js` 三个时机——`rules` 启动注入完整规则、`remind` 每条消息重申精简版、`count` 每 6 次工具调用提醒一次（计数在系统临时目录，按会话分开）。
+- **WorkBuddy GUI**：安装/卸载通过修改 `~/.workbuddy/app/app-config.json` 里的 `personalization.customPrompt`（等价于 设置 → 个性化 →「给 WorkBuddy 的指令」），改完需重启 WorkBuddy 生效。
 - **规则文件**：带标记的区块追加到全局指令文件末尾，重复执行只替换区块。
 
 ## 卸载
