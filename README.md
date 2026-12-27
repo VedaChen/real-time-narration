@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/VedaChen/real-time-narration/main/README.md
 | :---- | :---- | :---- |
 | OpenCode 2（TUI） | `opencode plugin add github:VedaChen/real-time-narration` | 插件：每次请求写入系统提示 |
 | pi coding agent | `pi install git:github.com/VedaChen/real-time-narration` | 扩展：每次任务写入系统提示 |
-| ZCode | 插件市场 → 添加 → 添加插件市场 → 粘贴 `https://github.com/VedaChen/real-time-narration` → 个人 → 实时解说 → 安装 | 插件：hook 注入（启动 + 每条消息 + 每 6 次工具调用） |
+| ZCode | 插件市场 → 添加 → 添加插件市场 → 粘贴 `https://github.com/VedaChen/real-time-narration` → 个人 → 实时解说 → 安装 | 插件：hook 注入（启动 + 每条消息 + 每 6 次工具调用）+ PreToolUse 硬门禁（未先输出「● …」则拒绝执行工具） |
 | Claude Code | `claude plugin marketplace add VedaChen/real-time-narration && claude plugin install narrate-every-step@narrate-every-step` | 插件：hook 注入 |
 | CodeBuddy | `codebuddy plugin marketplace add VedaChen/real-time-narration && codebuddy plugin install narrate-every-step@narrate-every-step` | 插件：hook 注入 |
 | Codex | `codex plugin marketplace add VedaChen/real-time-narration && codex plugin add narrate-every-step@narrate-every-step`，再在 Codex 里执行 `/hooks` 信任一次 | 插件：hook 注入 |

@@ -1,6 +1,6 @@
 {
   "name": "narrate-every-step",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "让任何模型都实时边干边解释：每次调用工具前先输出一行简短说明",
   "author": {
     "name": "momo"

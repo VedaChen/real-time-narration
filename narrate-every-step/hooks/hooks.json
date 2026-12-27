@@ -6,7 +6,8 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/zcode.js\" rules SessionStart",
-            "timeout": 5
+            "timeoutMs": 5000,
+            "onError": "allow"
           }
         ]
       }
@@ -17,7 +18,20 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/zcode.js\" remind UserPromptSubmit",
-            "timeout": 5
+            "timeoutMs": 5000,
+            "onError": "allow"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/zcode.js\" gate PreToolUse",
+            "timeoutMs": 5000,
+            "onError": "allow"
           }
         ]
       }
@@ -28,7 +42,8 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/zcode.js\" count PostToolUse",
-            "timeout": 5
+            "timeoutMs": 5000,
+            "onError": "allow"
           }
         ]
       }
@@ -39,7 +54,8 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/zcode.js\" count PostToolUseFailure",
-            "timeout": 5
+            "timeoutMs": 5000,
+            "onError": "allow"
           }
         ]
       }

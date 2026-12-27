@@ -1,6 +1,6 @@
 {
   "name": "narrate-every-step",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Makes any model narrate each tool step in real time: one short line before every tool call, plus a clear reason when a step fails.",
   "author": {
     "name": "momo"
