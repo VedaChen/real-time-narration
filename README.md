@@ -3,6 +3,9 @@
 让任何模型在下面的 agent 中都**实时边干边解释**：每次调用工具前先输出一行「● 动作 + 对象」，上一步失败则以「✗ 上一步失败：原因」开头。
 
 规则由程序强制注入系统提示，不依赖模型自觉。每条命令都是各工具自己的插件命令，或 npm 的 `npx`（Windows / macOS / Linux 通用，不依赖 curl、bash）。
+## 效果
+
+![image-1](image-1.png)
 
 ## 复制给 Agent 安装（推荐）
 
@@ -73,10 +76,6 @@ npx -y github:VedaChen/real-time-narration uninstall codex
 - Codex：`codex plugin remove narrate-every-step@narrate-every-step && codex plugin marketplace remove narrate-every-step`
 - ZCode：在插件管理里卸载 / 禁用「实时解说」，或 `npx -y github:VedaChen/real-time-narration uninstall zcode`
 - 用 npx 安装的其余工具：`npx -y github:VedaChen/real-time-narration <agent> --remove`
-
-## 效果
-
-![image-1](image-1.png)
 
 ## 验证
 
